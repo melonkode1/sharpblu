@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicely - System Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code { font-family: 'JetBrains Mono', monospace; }
+        .flow-step { position: relative; padding-left: 2rem; border-left: 2px solid #e5e7eb; margin-bottom: 1.5rem; }
+        .flow-step::before { content: ''; position: absolute; left: -0.5rem; top: 0; width: 1rem; height: 1rem; border-radius: 50%; background: #3b82f6; border: 2px solid white; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 leading-relaxed">
+    <div class="max-w-5xl mx-auto px-6 py-12">
+        <header class="mb-16 border-b pb-8">
+            <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 mb-4">Servicely Architecture Documentation</h1>
+            <p class="text-xl text-gray-600">A technical blueprint for the On-Demand Service Marketplace.</p>
+            <div class="mt-6 flex gap-4">
+                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">v1.2.0</span>
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">Production Ready</span>
+            </div>
+        </header>
+
+        <!-- 1. System Overview -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center text-sm">01</span>
+                System Overview
+            </h2>
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <p class="mb-4">
+                    Servicely is a full-stack, real-time service marketplace connecting <strong>Customers</strong> with <strong>Service Providers</strong>. 
+                    The architecture is built on a <strong>Serverless SPA (Single Page Application)</strong> model, leveraging Firebase for backend services and React for a high-performance frontend.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                    <div class="p-4 bg-gray-50 rounded-xl border">
+                        <h3 class="font-bold mb-2">Customer Flow</h3>
+                        <p class="text-sm text-gray-600">Discovery, localized booking requests, real-time tracking, and simulated payments.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl border">
+                        <h3 class="font-bold mb-2">Provider Flow</h3>
+                        <p class="text-sm text-gray-600">Service management (CRUD), job acceptance, status lifecycle management, and earnings tracking.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl border">
+                        <h3 class="font-bold mb-2">Admin Flow</h3>
+                        <p class="text-sm text-gray-600">System-wide oversight, category management, and user moderation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Tech Stack -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center text-sm">02</span>
+                Technology Stack
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold mb-4 text-blue-600">Frontend</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between"><span>Framework</span> <span class="font-mono font-bold">React 18 + Vite</span></li>
+                        <li class="flex justify-between"><span>Language</span> <span class="font-mono font-bold">TypeScript 5.x</span></li>
+                        <li class="flex justify-between"><span>Styling</span> <span class="font-mono font-bold">Tailwind CSS 4.0</span></li>
+                        <li class="flex justify-between"><span>Animations</span> <span class="font-mono font-bold">Motion (Framer)</span></li>
+                        <li class="flex justify-between"><span>UI Components</span> <span class="font-mono font-bold">shadcn/ui (Radix)</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold mb-4 text-orange-600">Backend (Firebase)</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between"><span>Database</span> <span class="font-mono font-bold">Cloud Firestore (NoSQL)</span></li>
+                        <li class="flex justify-between"><span>Authentication</span> <span class="font-mono font-bold">Firebase Auth (Google)</span></li>
+                        <li class="flex justify-between"><span>Security</span> <span class="font-mono font-bold">Firestore Security Rules</span></li>
+                        <li class="flex justify-between"><span>Real-time</span> <span class="font-mono font-bold">Firestore Snapshots</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Data Model -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center text-sm">03</span>
+                Data Architecture
+            </h2>
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-50 text-gray-700 uppercase text-xs">
+                        <tr>
+                            <th class="px-4 py-3">Collection</th>
+                            <th class="px-4 py-3">Key Fields</th>
+                            <th class="px-4 py-3">Access Control</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <tr>
+                            <td class="px-4 py-4 font-mono font-bold">/users</td>
+                            <td class="px-4 py-4 text-gray-600">uid, role, location, active</td>
+                            <td class="px-4 py-4">Owner-read/write, Public-read (limited)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono font-bold">/services</td>
+                            <td class="px-4 py-4 text-gray-600">providerId, category, price, radius</td>
+                            <td class="px-4 py-4">Public-read, Provider-write</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono font-bold">/bookings</td>
+                            <td class="px-4 py-4 text-gray-600">customerId, providerId, status, amount</td>
+                            <td class="px-4 py-4">Involved parties only</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono font-bold">/notifications</td>
+                            <td class="px-4 py-4 text-gray-600">userId, type, read, timestamp</td>
+                            <td class="px-4 py-4">Recipient only</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. Software Flow -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center text-sm">04</span>
+                Core Software Flows
+            </h2>
+            
+            <div class="space-y-12">
+                <!-- Booking Lifecycle -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 text-gray-800">Booking State Machine</h3>
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="flow-step">
+                            <h4 class="font-bold">Broadcast (Pending)</h4>
+                            <p class="text-sm text-gray-600">Customer creates a booking. It is stored with <code>providerId: null</code> or a specific ID. Nearby providers are notified.</p>
+                        </div>
+                        <div class="flow-step">
+                            <h4 class="font-bold">Acceptance (Accepted)</h4>
+                            <p class="text-sm text-gray-600">Provider claims the job. <code>providerId</code> is locked. Customer is notified via real-time snapshot.</p>
+                        </div>
+                        <div class="flow-step">
+                            <h4 class="font-bold">Execution (Arrived &rarr; In-Progress)</h4>
+                            <p class="text-sm text-gray-600">Provider updates status as they move through the physical workflow. UI updates instantly for the customer.</p>
+                        </div>
+                        <div class="flow-step">
+                            <h4 class="font-bold">Closure (Payment Pending &rarr; Completed)</h4>
+                            <p class="text-sm text-gray-600">Work is finished. Payment is simulated. Once paid, the booking is archived in history.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Sync -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 text-gray-800">Real-time Synchronization Pattern</h3>
+                    <div class="bg-gray-900 text-gray-300 p-6 rounded-2xl font-mono text-sm shadow-xl">
+                        <div class="text-blue-400">// Pattern used in CustomerDashboard and ProviderDashboard</div>
+                        <div class="mt-2">useEffect(() => {</div>
+                        <div class="ml-4">const q = query(collection(db, 'bookings'), where('userId', '==', uid));</div>
+                        <div class="ml-4 text-green-400">const unsubscribe = onSnapshot(q, (snapshot) => {</div>
+                        <div class="ml-8">setBookings(snapshot.docs.map(doc => doc.data()));</div>
+                        <div class="ml-4 text-green-400">});</div>
+                        <div class="ml-4">return () => unsubscribe();</div>
+                        <div>}, [uid]);</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Security Architecture -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center text-sm">05</span>
+                Security Architecture
+            </h2>
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="font-bold mb-4">Role-Based Access Control (RBAC)</h3>
+                <p class="text-sm text-gray-600 mb-6">
+                    Security is enforced at the database level using Firestore Security Rules. This ensures that even if the frontend is compromised, the data remains secure.
+                </p>
+                <div class="space-y-4">
+                    <div class="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl">
+                        <h4 class="font-bold text-red-800 text-sm">Default Deny</h4>
+                        <p class="text-xs text-red-700">All read/write operations are denied by default unless explicitly allowed by a rule.</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-xl">
+                        <h4 class="font-bold text-blue-800 text-sm">Identity Validation</h4>
+                        <p class="text-xs text-blue-700">Rules verify <code>request.auth.uid</code> against document fields like <code>customerId</code> or <code>providerId</code>.</p>
+                    </div>
+                    <div class="p-4 bg-green-50 border-l-4 border-green-500 rounded-r-xl">
+                        <h4 class="font-bold text-green-800 text-sm">Schema Enforcement</h4>
+                        <p class="text-xs text-green-700">Data types and required fields are validated during <code>create</code> and <code>update</code> operations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-24 pt-8 border-t text-center text-gray-500 text-sm">
+            <p>&copy; 2026 Servicely Engineering Team. Confidential Technical Document.</p>
+        </footer>
+    </div>
+</body>
+</html>

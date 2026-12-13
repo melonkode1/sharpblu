@@ -59,6 +59,20 @@ Firestore may ask for composite indexes the first time some queries run
 (for example bookings by `customerId` ordered by `timestamp`). The error in
 the debug console contains a link that creates the index.
 
+## Original web app
+
+The original React + Vite app is kept in `homeservice-web/`.
+
+- Run in the browser: open this repo in GitHub Codespaces. The dev container
+  installs packages and starts the app on port 3000 by itself.
+- Run locally: `cd homeservice-web && npm install && npm run dev`, then open
+  http://localhost:3000.
+
+Google and phone sign in only work on domains listed under Firebase console →
+Authentication → Settings → Authorized domains. Add the Codespaces domain
+(`<name>-3000.app.github.dev`) or your hosting domain there. Email/password
+sign in works without it.
+
 ## Notes
 
 - The admin account is the email in `lib/core/constants.dart` (`adminEmails`).

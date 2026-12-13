@@ -1,0 +1,5 @@
+{
+  "name": "HomeService",
+  "description": "A cross-platform service marketplace connecting customers with service providers, featuring real-time booking, status updates, and role-based dashboards.",
+  "requestFramePermissions": ["geolocation"]
+}

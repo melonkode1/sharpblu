@@ -1,0 +1,10 @@
+{
+  "name": "HomeService web (React + Vite)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "cd homeservice-web && npm ci",
+  "postAttachCommand": "cd homeservice-web && npm run dev",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "HomeService web", "onAutoForward": "openBrowser" }
+  }
+}

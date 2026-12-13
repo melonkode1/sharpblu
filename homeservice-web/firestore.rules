@@ -1,0 +1,245 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId}
+// Fields:
+//   - uid: string (required) - Firebase Auth UID
+//   - email: string (required) - User email
+//   - name: string (optional) - User display name
+//   - role: string (required, enum: ['customer', 'provider', 'admin']) - User role
+//   - profilePic: string (optional, URL) - Profile picture URL
+//   - createdAt: timestamp (optional) - Creation time
+//
+// Collection: services
+// Document ID: {serviceId}
+// Fields:
+//   - id: string (required)
+//   - providerId: string (required) - UID of the provider
+//   - name: string (required) - Service name
+//   - category: string (required) - Service category
+//   - description: string (optional)
+//   - price: number (required) - Service price
+//   - active: bool (optional) - Whether service is active
+//   - createdAt: timestamp (optional)
+//
+// Collection: bookings
+// Document ID: {bookingId}
+// Fields:
+//   - id: string (required)
+//   - customerId: string (required) - UID of the customer
+//   - providerId: string (optional) - UID of the provider
+//   - serviceId: string (optional) - ID of the service
+//   - status: string (required, enum: ['pending', 'accepted', 'rejected', 'arrived', 'in-progress', 'completed', 'payment-pending', 'cancelled'])
+//   - timestamp: timestamp (required) - Booking time
+//   - paymentStatus: string (required, enum: ['unpaid', 'paid'])
+//   - totalAmount: number (required)
+//   - rejectedBy: list (optional) - List of provider UIDs who rejected this job
+//   - cancellationReason: string (optional)
+//
+// Collection: categories
+// Document ID: {categoryId}
+// Fields:
+//   - id: string (required)
+//   - name: string (required)
+//   - icon: string (optional)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "sanketsaurabh9@gmail.com" ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin'));
+    }
+
+    function isProvider() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'provider';
+    }
+
+    function isCustomer() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'customer';
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.uid is string && data.uid == request.auth.uid &&
+             isValidEmail(data.email) &&
+             data.role in ['customer', 'provider', 'admin'] &&
+             (!('profilePic' in data) || isValidUrl(data.profilePic)) &&
+             (!('engaged' in data) || data.engaged is bool) &&
+             (!('active' in data) || data.active is bool);
+    }
+
+    function isValidService(data) {
+      return data.providerId is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.category is string &&
+             data.price is number && data.price >= 0;
+    }
+
+    function isValidBooking(data) {
+      return data.get('customerId', '') is string && data.get('customerId', '').size() < 100 &&
+             data.get('customerName', '') is string && data.get('customerName', '').size() < 100 &&
+             (data.get('providerId', null) == null || (data.get('providerId', null) is string && data.get('providerId', null).size() < 100)) &&
+             (data.get('providerName', '') is string && data.get('providerName', '').size() < 100) &&
+             (data.get('serviceId', null) == null || (data.get('serviceId', null) is string && data.get('serviceId', null).size() < 100)) &&
+             data.get('serviceName', '') is string && data.get('serviceName', '').size() < 100 &&
+             data.get('category', '') is string && data.get('category', '').size() < 50 &&
+             (!('subCategory' in data) || (data.get('subCategory', '') is string && data.get('subCategory', '').size() < 50)) &&
+             data.get('status', '') in ['pending', 'accepted', 'rejected', 'arrived', 'in-progress', 'completed', 'payment-pending', 'cancelled'] &&
+             data.get('paymentStatus', 'unpaid') in ['unpaid', 'paid'] &&
+             data.get('totalAmount', 0) is number &&
+             data.get('location', null) is map &&
+             (!('rejectedBy' in data) || data.get('rejectedBy', []) is list) &&
+             (!('providerLocation' in data) || data.get('providerLocation', null) is map) &&
+             (!('cancellationReason' in data) || (data.get('cancellationReason', '') is string && data.get('cancellationReason', '').size() < 500)) &&
+             (!('otp' in data) || (data.get('otp', '') is string && data.get('otp', '').size() < 10));
+    }
+
+    function isValidServiceTemplate(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.category is string &&
+             data.basePrice is number &&
+             (!('subCategory' in data) || data.subCategory is string) &&
+             (!('description' in data) || data.description is string) &&
+             (!('baseVisitingCharge' in data) || data.baseVisitingCharge is number) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // Users can only read their own profile, unless they are admin
+      // Exception: Customers can read provider profiles to see service info
+      allow read: if isAuthenticated() && (
+        isOwner(userId) || 
+        isAdmin() || 
+        (resource != null && resource.data.get('role', '') == 'provider')
+      );
+      
+      // Create: user must be authenticated and creating their own profile
+      // Role escalation protection: only admin can create admin
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) &&
+                    (request.resource.data.role != 'admin' || isAdmin());
+      
+      // Update: user can update their own profile, but cannot change their role unless admin
+      // Exception: Customers can mark a provider as engaged during booking
+      allow update: if isAuthenticated() && (
+        isAdmin() ||
+        (isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role) ||
+        (isCustomer() && resource.data.role == 'provider' && request.resource.data.engaged == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['engaged']))
+      );
+    }
+
+    match /serviceTemplates/{templateId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidServiceTemplate(request.resource.data);
+    }
+
+    match /services/{serviceId} {
+      allow read: if true; // Services are public to browse
+      
+      // Only providers can create services
+      allow create: if isProvider() &&
+                    request.resource.data.providerId == request.auth.uid &&
+                    isValidService(request.resource.data);
+      
+      // Only the provider who owns the service or admin can update/delete
+      allow update: if isAuthenticated() && (
+        (resource.data.providerId == request.auth.uid && isValidService(request.resource.data)) ||
+        isAdmin()
+      );
+      allow delete: if isAuthenticated() && (resource.data.providerId == request.auth.uid || isAdmin());
+    }
+
+    match /bookings/{bookingId} {
+      // Customers can read their own bookings
+      // Providers can read bookings assigned to them OR pending bookings in their category
+      // Admins can read all
+      allow read: if isAuthenticated() && (
+        resource == null ||
+        resource.data.get('customerId', '') == request.auth.uid ||
+        resource.data.get('providerId', '') == request.auth.uid ||
+        (resource.data.get('status', '') == 'pending' && isProvider()) ||
+        isAdmin()
+      );
+      
+      // Customers can create bookings
+      allow create: if isCustomer() &&
+                    request.resource.data.customerId == request.auth.uid &&
+                    isValidBooking(request.resource.data);
+      
+      // Updates:
+      // 1. Customers can update their own bookings (cancel, pay, etc.)
+      // 2. Providers can accept a pending job
+      // 3. Providers can reject a pending job (update rejectedBy ONLY)
+      // 4. Stale pending jobs (> 30 mins) can be cancelled by any authenticated user
+      // 5. Assigned provider can update status
+      // 6. Admin can do anything
+      allow update: if isAuthenticated() && (
+        (resource.data.customerId == request.auth.uid && isValidBooking(request.resource.data)) ||
+        (resource.data.status == 'pending' && request.resource.data.status == 'accepted' && request.resource.data.providerId == request.auth.uid && isProvider()) ||
+        (resource.data.status == 'pending' && request.resource.data.status == 'pending' && request.resource.data.get('rejectedBy', []).hasAll([request.auth.uid]) && request.resource.data.get('providerId', null) == null && isProvider()) ||
+        (resource.data.status == 'pending' && request.resource.data.status == 'cancelled' && request.time >= resource.data.timestamp + duration.value(1800, 's')) ||
+        (resource.data.providerId == request.auth.uid && isValidBooking(request.resource.data)) ||
+        isAdmin()
+      );
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      // Users can only read, update, and delete their own notifications
+      allow get: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow list: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && 
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      
+      // System can create notifications (or users can create for others during booking flow)
+      allow create: if isAuthenticated() && request.resource.data.userId != null;
+    }
+  }
+}
