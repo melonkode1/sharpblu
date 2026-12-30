@@ -5,7 +5,7 @@ from the original React + Vite + Firebase web app. It uses the **same Firebase
 project and Firestore database**, so existing users, services and bookings keep
 working.
 
-Runs on Android, iOS and web.
+Runs on Android, iOS, web and macOS.
 
 ## Features
 
@@ -58,6 +58,25 @@ firebase/firestore.rules     security rules from the original app
 Firestore may ask for composite indexes the first time some queries run
 (for example bookings by `customerId` ordered by `timestamp`). The error in
 the debug console contains a link that creates the index.
+
+## Running on a Mac
+
+Needs Flutter 3.50+, Xcode, and CocoaPods (`brew install cocoapods`).
+
+```
+flutter pub get
+dart pub global activate flutterfire_cli
+flutterfire configure --project=ridecabapp --platforms=android,ios,macos,web
+```
+
+- Mac desktop app: `flutter run -d macos`
+- iPhone simulator: `open -a Simulator`, then `flutter run`
+- Android: start an emulator from Android Studio, then `flutter run`
+- Web (Chrome): `flutter run -d chrome`
+
+For the Mac app, open `macos/Runner.xcworkspace` in Xcode once and pick your
+team under Signing & Capabilities, because Firebase sign in uses the keychain.
+Phone OTP login is not available on macOS (Firebase limitation); use email.
 
 ## Original web app
 

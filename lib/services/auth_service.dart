@@ -116,6 +116,10 @@ class AuthService extends ChangeNotifier {
     onCodeSent,
     required void Function(String message) onError,
   }) async {
+    if (defaultTargetPlatform == TargetPlatform.macOS && !kIsWeb) {
+      onError('Phone login is not available in the Mac app. Use email or Google.');
+      return;
+    }
     if (kIsWeb) {
       final result = await _auth.signInWithPhoneNumber(phoneNumber);
       onCodeSent((code) async {
